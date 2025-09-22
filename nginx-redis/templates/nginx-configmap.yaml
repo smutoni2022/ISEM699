@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "nginx-redis.fullname" . }}-nginx-conf
+  labels:
+    {{- include "nginx-redis.labels" . | nindent 4 }}
+data:
+  nginx.conf: |
+    user  nginx;
+    worker_processes  auto;
+    error_log  /var/log/nginx/error.log warn;
+    pid        /var/run/nginx.pid;
+
+    events { worker_connections 1024; }
+
+    http {
+      include       /etc/nginx/mime.types;
+      default_type  application/octet-stream;
+      sendfile      on;
+      keepalive_timeout 65;
+
+      server {
+        listen 80;
+
+        # Lightweight readiness endpoint
+        location = /ready {
+          add_header Content-Type text/plain;
+          return 200 'ok';
+        }
+
+        # Basic root path (optional demo)
+        location / {
+          return 200 'nginx up';
+        }
+      }
+    }

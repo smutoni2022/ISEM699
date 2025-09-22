@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "nginx-redis.fullname" . }}-redis
+spec:
+  selector:
+    app: {{ include "nginx-redis.name" . }}
+    component: redis
+  ports:
+    - port: {{ .Values.redis.service.port }}
+      targetPort: 6379
+  type: {{ .Values.redis.service.type }}
